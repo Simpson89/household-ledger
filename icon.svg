@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="우리집 가계부">
+  <title>우리집 가계부</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3e60f4"/>
+      <stop offset="1" stop-color="#1a2b8c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="28.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M102.4 128 L182.3 384 L256 169 L329.7 384 L409.6 128"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="105.5" y="220.2" width="301" height="20.5"/>
+    <rect x="105.5" y="276.5" width="301" height="20.5"/>
+  </g>
+</svg>
