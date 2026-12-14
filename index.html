@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리집 가계부</title>
 <meta name="description" content="월별 수입과 지출을 기록하는 가계부 앱입니다. 카드 명세서 파일과 결제 문자를 읽어 내역으로 저장하고, 예산 대비 지출과 1년치 월별 지출을 보여줍니다.">
-<meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,25 +18,25 @@
 <style>
 /* 레이아웃: 한 줄 장부. 위에 월 합계와 예산, 가운데 카테고리 막대, 아래 날짜별 줄 내역, 하단 고정 기록 버튼 */
 :root{
-  --bg:#eef1f5; --card:#ffffff; --ink:#14213d; --muted:#667085; --line:#d8dee8;
-  --accent:#2b4cd8; --accent-ink:#ffffff; --income:#0b8a6b; --expense:#d4442e; --soft:#f3f5f9;
-  --s1:#257de0; --s2:#f47230; --s3:#00b894; --axis:#c2c2c2;
+  --bg:#f6f3ec; --card:#fffdf9; --ink:#1f2a22; --muted:#687368; --line:#e4dfd3;
+  --accent:#2f5d46; --accent-ink:#ffffff; --income:#1e7a56; --expense:#c4513b; --soft:#efeae0;
+  --s1:#2f5d46; --s2:#c87a4b; --s3:#6c9a82; --axis:#b8b2a4;
   --font-body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,"Noto Sans KR",sans-serif;
   --font-num:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Roboto Mono","D2Coding",monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0e1420; --card:#161e2e; --ink:#e8edf6; --muted:#93a0b6; --line:#27324a;
-    --accent:#7d96ff; --accent-ink:#0e1420; --income:#3ccfa5; --expense:#ff7a63; --soft:#1c2639;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888; --axis:#475069;
+    --bg:#121714; --card:#1a211d; --ink:#edf1ec; --muted:#97a399; --line:#2a352f;
+    --accent:#6fb08b; --accent-ink:#0f1612; --income:#4cc38a; --expense:#e07a63; --soft:#222b26;
+    --s1:#6fb08b; --s2:#d99a6c; --s3:#8fb9a0; --axis:#3a463f;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e1420; --card:#161e2e; --ink:#e8edf6; --muted:#93a0b6; --line:#27324a;
-  --accent:#7d96ff; --accent-ink:#0e1420; --income:#3ccfa5; --expense:#ff7a63; --soft:#1c2639;
-  --s1:#338ced; --s2:#e76624; --s3:#00a888; --axis:#475069;
+  --bg:#121714; --card:#1a211d; --ink:#edf1ec; --muted:#97a399; --line:#2a352f;
+  --accent:#6fb08b; --accent-ink:#0f1612; --income:#4cc38a; --expense:#e07a63; --soft:#222b26;
+  --s1:#6fb08b; --s2:#d99a6c; --s3:#8fb9a0; --axis:#3a463f;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:28px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:8px;z-index:5;width:calc(100% - 32px);max-width:528px}
-.dock button{height:54px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(20,33,61,.22);padding:0 10px;white-space:nowrap}
+.dock button{height:54px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(31,42,34,.22);padding:0 10px;white-space:nowrap}
 .dock .sms{flex:.86;background:var(--card);border:1px solid var(--line)}
 .dock .fileopen{flex:.86;background:var(--card);border:1px solid var(--line)}
 .dock .fab{flex:1.6;background:var(--accent);color:var(--accent-ink);border:0}
@@ -178,7 +178,7 @@ button.gt{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ytable tfoot td{font-weight:600;border-bottom:0}
 .gl{flex-basis:100%;font-size:12px;color:var(--muted);margin-top:6px}
 .gl:first-child{margin-top:0}
-.scrim{position:fixed;inset:0;background:rgba(10,16,28,.5);display:none;z-index:10}
+.scrim{position:fixed;inset:0;background:rgba(18,23,20,.5);display:none;z-index:10}
 .scrim.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);z-index:11;display:none;max-height:92%;overflow-y:auto;overscroll-behavior:contain}
 .sheet.on{display:block}

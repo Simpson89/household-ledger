@@ -11,6 +11,8 @@
 | `sw.js` | 오프라인 실행용 서비스 워커 (처음 한 번 연 뒤에는 인터넷이 없어도 열림) |
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | 앱 아이콘 |
 
+색은 `index.html` 맨 위 `:root`의 CSS 변수 하나로 바뀝니다. 지금은 🌿 따뜻한 크림·세이지(라이트: 아이보리 배경 `#f6f3ec` + 딥그린 `#2f5d46`, 다크: 딥 포레스트 `#121714` + 세이지 `#6fb08b`)이고, 홈 화면 앱의 상태바 색은 `<meta name="theme-color">`와 `manifest.webmanifest`의 `theme_color`가, 아이콘 색은 `icon.svg`와 PNG 세 장이 따로 가지고 있습니다. 화면을 고쳤는데 아이폰에 옛 화면이 보이면 `sw.js`의 `CACHE` 이름(`ledger-shell-vN`)을 한 단계 올리면 됩니다.
+
 ## 여는 방법
 
 정적 웹 호스팅이면 어디든 됩니다. 폴더를 그대로 올리면 끝입니다.
