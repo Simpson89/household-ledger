@@ -1,7 +1,7 @@
 /* 우리집 가계부 — 오프라인 실행용 서비스 워커
    문서(index.html)는 네트워크를 먼저 보고, 없으면 캐시로 연다. 그래서 고친 화면이 바로 반영되고,
    네트워크가 없을 때도 홈 화면 앱이 열린다. 아이콘·매니페스트 같은 고정 파일은 캐시를 먼저 본다. */
-var CACHE = 'ledger-shell-v3';
+var CACHE = 'ledger-shell-v4';
 var ASSETS = [
   './',
   './index.html',

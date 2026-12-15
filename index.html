@@ -358,6 +358,19 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
         return reqp(tx.objectStore('entries').put(entry));
       });
     }
+    /* 여러 건을 한 트랜잭션에 넣고, 끝나면 한 번만 화면을 갱신한다(명세서 대량 가져오기용). */
+    function writeMany(list){
+      return open().then(function(db){
+        return new Promise(function(res,rej){
+          var tx=db.transaction('entries','readwrite');
+          var os=tx.objectStore('entries');
+          list.forEach(function(e){os.put(e);});
+          tx.oncomplete=function(){res(true);};
+          tx.onerror=function(){rej(tx.error||new Error('indexeddb-write'));};
+          tx.onabort=function(){rej(tx.error||new Error('indexeddb-abort'));};
+        });
+      });
+    }
     function del(id){
       return open().then(function(db){
         return reqp(db.transaction('entries','readwrite').objectStore('entries').delete(id));
@@ -374,6 +387,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
       init:open,
       load:all,
       put:function(e){return write(e).then(notify);},
+      putMany:function(list){return writeMany(list).then(notify);},
       remove:function(id){return del(id).then(notify);},
       onChange:function(cb){subs.push(cb);}
     };
@@ -402,6 +416,15 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
       put:function(e){
         var list=read().filter(function(x){return x.id!==e.id;});
         list.push(e);
+        writeAll(list);
+        subs.forEach(function(cb){try{cb(list);}catch(err){}});
+        return Promise.resolve(list);
+      },
+      putMany:function(arr){
+        var map={};
+        read().forEach(function(x){map[x.id]=x;});
+        arr.forEach(function(x){map[x.id]=x;});
+        var list=Object.keys(map).map(function(k){return map[k];});
         writeAll(list);
         subs.forEach(function(cb){try{cb(list);}catch(err){}});
         return Promise.resolve(list);
@@ -519,6 +542,23 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
     var y=Number(String(e.date).slice(0,4)), m=Number(String(e.date).slice(5,7));
     if(y!==view.y||m!==view.m) view={y:y,m:m};
     return store.put(e).then(function(){return true;},function(){
+      setBad(); toast('저장하지 못했어요. 백업을 만들어 두세요.'); return false;
+    });
+  }
+  /* 명세서 파일에서 고른 여러 건을 한 번에 저장한다.
+     건별로 putEntry를 부르면 건마다 IndexedDB 전체를 다시 읽고 화면을 다시 그려서
+     2,000건을 넘기면 몇 분씩 걸리므로, 한 트랜잭션으로 모아 넣고 한 번만 그린다. */
+  function putEntries(list){
+    if(!store){toast('저장 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return Promise.resolve(false);}
+    if(!list||!list.length) return Promise.resolve(true);
+    var last=list[0].date;
+    list.forEach(function(e){if(e.date>last) last=e.date;});
+    var y=Number(String(last).slice(0,4)), m=Number(String(last).slice(5,7));
+    if(y&&m) view={y:y,m:m};
+    var p=store.putMany?store.putMany(list):list.reduce(function(acc,e){
+      return acc.then(function(ok){return ok&&putEntry(e);});
+    },Promise.resolve(true));
+    return p.then(function(){return true;},function(){
       setBad(); toast('저장하지 못했어요. 백업을 만들어 두세요.'); return false;
     });
   }
@@ -1386,7 +1426,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
           msg.textContent='표에서 날짜·금액 열을 찾지 못했어요. 첫 줄에 “이용일”, “이용금액” 같은 열 이름이 있는 파일인지 확인해 주세요.';
           return;
         }
-        var items=res.items.slice(0,500).map(function(x){x.on=true; return x;});
+        var items=res.items.slice(0,5000).map(function(x){x.on=true; return x;});
         rows=markDuplicates(items);
         if(!rows.length){
           msg.className='fmsg bad';
@@ -1394,9 +1434,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
           return;
         }
         draw();
-        if(res.items.length>500){
+        if(res.items.length>5000){
           msg.className='fmsg';
-          msg.textContent='500건까지만 보여드려요. 파일을 나눠 가져와 주세요.';
+          msg.textContent='5,000건까지만 보여드려요. 파일을 나눠 가져와 주세요.';
         }
       }).catch(function(e){
         msg.className='fmsg bad';
@@ -1414,14 +1454,16 @@ label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
     save.addEventListener('click',function(){
       var todo=rows.filter(function(x){return x.on&&x.amount>0&&!x.dup;});
       if(!todo.length) return;
-      var last=null;
-      todo.forEach(function(x,i){
-        putEntry({id:newId(),type:'expense',cat:x.cat,amount:x.amount,date:x.date,
-                  memo:(x.memo||'').trim(),ts:Date.now()+i,who:'',src:x.src||''});
-        if(!last||x.date>last) last=x.date;
+      var used={};
+      var list=todo.map(function(x,i){
+        var id=newId();
+        while(used[id]){id=newId();}
+        used[id]=1;
+        return {id:id,type:'expense',cat:x.cat,amount:x.amount,date:x.date,
+                memo:(x.memo||'').trim(),ts:Date.now()+i,who:'',src:x.src||''};
       });
-      if(last) view={y:Number(last.slice(0,4)),m:Number(last.slice(5,7))};
       closeSheet();
+      putEntries(list);
     });
     $('scrim').classList.add('on'); s.classList.add('on');
   }
